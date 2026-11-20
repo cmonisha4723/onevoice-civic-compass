@@ -28,10 +28,14 @@ interface TrackSearch {
 }
 
 export const Route = createFileRoute("/track")({
-  validateSearch: (s: Record<string, unknown>): TrackSearch => ({
-    ...(typeof s.ref === "string" && s.ref ? { ref: s.ref } : {}),
-    ...(s.created === true || s.created === "true" ? { created: true } : {}),
-  }),
+  validateSearch: (s: Record<string, unknown>): TrackSearch => {
+    const ref = s["ref"];
+    const created = s["created"];
+    return {
+      ...(typeof ref === "string" && ref ? { ref } : {}),
+      ...(created === true || created === "true" ? { created: true } : {}),
+    };
+  },
   head: () => ({
     meta: [
       { title: "Track complaint — OneVoice India" },
