@@ -1,9 +1,22 @@
-export type Lang = "en" | "kn";
+export type Lang = "en" | "kn" | "hi";
 
-export const LANGS: { id: Lang; label: string; native: string }[] = [
-  { id: "en", label: "English", native: "English" },
-  { id: "kn", label: "Kannada", native: "ಕನ್ನಡ" },
+export const LANGS: { id: Lang; label: string; native: string; short: string; locale: string }[] = [
+  { id: "en", label: "English", native: "English", short: "EN", locale: "en-IN" },
+  { id: "kn", label: "Kannada", native: "ಕನ್ನಡ", short: "ಕನ್ನಡ", locale: "kn-IN" },
+  { id: "hi", label: "Hindi", native: "हिन्दी", short: "हिन्दी", locale: "hi-IN" },
 ];
+
+export const isLang = (v: unknown): v is Lang => v === "en" || v === "kn" || v === "hi";
+
+/** BCP-47 locale used for speech recognition, speech synthesis and date formatting. */
+export function localeFor(lang: Lang): string {
+  return LANGS.find((l) => l.id === lang)?.locale ?? "en-IN";
+}
+
+export function languageName(lang: Lang): string {
+  const l = LANGS.find((x) => x.id === lang);
+  return l ? (l.id === "en" ? l.native : `${l.native} (${l.label})`) : lang;
+}
 
 const en = {
   "brand.name": "OneVoice India",
@@ -14,24 +27,28 @@ const en = {
   "nav.speak": "Speak",
   "nav.register": "Register",
   "nav.track": "Track",
+  "nav.main": "Main navigation",
+  "lang.label": "Language",
 
   "demo.badge": "Demo version",
   "demo.banner":
-    "This is a demonstration. Speech recognition, AI processing and government submission are not connected yet.",
+    "This is a demonstration. Complaints are not sent to any government department, and AI processing is not connected yet.",
 
   "home.eyebrow": "Civic complaint assistant · Pilot",
   "home.title": "Report a civic problem in your own language, just by speaking.",
   "home.subtitle":
-    "OneVoice India helps you describe potholes, garbage, water or streetlight issues in Kannada or English, and prepares a clear complaint for the right department.",
+    "OneVoice India helps you describe potholes, garbage, water or streetlight issues in Kannada, Hindi or English, and prepares a clear complaint for the right department.",
   "home.chooseLang": "Choose your language",
   "home.start": "Start Speaking",
+  "home.heroQuote": "“There's a big pothole in Jayanagar…”",
+  "home.heroAlt": "A woman and a young man on a Bengaluru street, one speaking into a phone to report a problem",
   "home.registerTitle": "Register a Complaint",
   "home.registerDesc": "Prefer typing? Fill in the complaint details directly.",
   "home.trackTitle": "Track Complaint",
   "home.trackDesc": "Check the status using your reference number.",
   "home.howTitle": "How it works",
   "home.how1t": "Speak or type",
-  "home.how1d": "Tell us the problem in Kannada or English, in your own words.",
+  "home.how1d": "Tell us the problem in Kannada, Hindi or English, in your own words.",
   "home.how2t": "Review the details",
   "home.how2d": "We organise it into a complaint with category, location and suggested department.",
   "home.how3t": "Confirm",
@@ -43,6 +60,7 @@ const en = {
   "home.stat2": "Complaint categories",
   "home.stat3": "Steps to register",
 
+  "steps.label": "Progress",
   "steps.speak": "Speak",
   "steps.details": "Details",
   "steps.confirm": "Confirm",
@@ -50,9 +68,16 @@ const en = {
 
   "voice.title": "Tell us what's wrong",
   "voice.subtitle": "Describe the problem and where it is. Speak naturally — you can edit everything later.",
+  "voice.instructions":
+    "Tap the microphone and tell us what the problem is and where it is. Tap stop when you are done.",
+  "voice.hear": "Hear instructions",
+  "voice.readBack": "Read aloud",
+  "voice.stopReading": "Stop reading",
   "voice.tabVoice": "Speak",
   "voice.tabText": "Type instead",
+  "voice.inputMethod": "Input method",
   "voice.tapToStart": "Tap the microphone to start",
+  "voice.requesting": "Waiting for microphone permission…",
   "voice.listening": "Listening…",
   "voice.stopped": "Recording stopped",
   "voice.start": "Start",
@@ -62,7 +87,18 @@ const en = {
   "voice.doneEdit": "Done",
   "voice.transcript": "Transcription",
   "voice.transcriptEmpty": "Your words will appear here as you speak.",
-  "voice.demoNote": "Demo transcription: speech recognition is not connected yet, so a sample sentence is shown.",
+  "voice.privacyNote":
+    "Speech is turned into text by your browser's own speech service. Nothing is sent to any government system.",
+  "voice.unsupported":
+    "Voice input isn't available in this browser. Please try Chrome or Edge, or type your complaint instead.",
+  "voice.err.denied":
+    "Microphone access was blocked. Allow the microphone in your browser settings, or type your complaint instead.",
+  "voice.err.noSpeech": "We didn't hear anything. Tap Start and try speaking again.",
+  "voice.err.noMic": "No microphone was found on this device.",
+  "voice.err.network": "The speech service couldn't be reached. Check your internet connection and try again.",
+  "voice.err.lang":
+    "This browser can't recognise speech in the selected language. Try another browser, or type instead.",
+  "voice.err.generic": "Something went wrong with voice input. Please try again, or type instead.",
   "voice.textLabel": "Describe your complaint",
   "voice.textPlaceholder": "Example: There is a big pothole near the bus stop on 5th Cross, Jayanagar…",
   "voice.continue": "Continue to details",
@@ -70,6 +106,9 @@ const en = {
   "voice.tip2": "Mention the area and a nearby landmark",
   "voice.tip3": "Say how long it has been a problem",
   "voice.tipsTitle": "Tips for a clear complaint",
+
+  "tts.unsupported": "Read-aloud isn't supported in this browser.",
+  "tts.noVoice": "This device has no voice installed for the selected language, so it can't be read aloud.",
 
   "details.title": "Complaint details",
   "details.subtitle": "Check and complete the details below. Fields marked * are required.",
@@ -90,6 +129,9 @@ const en = {
   "details.continue": "Continue to review",
   "details.autoFilled": "Pre-filled from what you said",
   "details.required": "Please complete all required fields.",
+  "details.err.category": "Please choose a category.",
+  "details.err.description": "Please describe the problem in at least 10 characters.",
+  "details.err.locality": "Please enter your locality or ward.",
   "details.select": "Select",
 
   "confirm.title": "Review and confirm",
@@ -107,7 +149,9 @@ const en = {
   "confirm.cancelDesc": "All the details you entered will be removed. This cannot be undone.",
   "confirm.cancelKeep": "Keep editing",
   "confirm.cancelYes": "Yes, cancel",
-  "confirm.demoNote": "Demo: registering creates a sample reference number on this device only. It is not sent to any government department.",
+  "confirm.cancelled": "Complaint cancelled",
+  "confirm.demoNote":
+    "Demo: registering creates a sample reference number on this device only. It is not sent to any government department.",
   "confirm.empty": "No complaint in progress",
   "confirm.emptyDesc": "Start by speaking or filling in the complaint details.",
 
@@ -116,6 +160,7 @@ const en = {
   "track.placeholder": "e.g. OVI-KA-2026-104382",
   "track.search": "Search",
   "track.try": "Try a sample:",
+  "track.enterRef": "Please enter a reference number.",
   "track.notFound": "No complaint found with this reference number.",
   "track.notFoundHint": "Check the number and try again. References look like OVI-KA-2026-104382.",
   "track.registered": "Demo complaint registered",
@@ -128,6 +173,7 @@ const en = {
   "track.yours": "Your recent complaints",
   "track.newComplaint": "Register another complaint",
   "track.demoTag": "Demo",
+  "track.spoken": "Complaint {ref}. Current status: {status}.",
 
   "status.registered": "Registered",
   "status.assigned": "Assigned to department",
@@ -159,24 +205,28 @@ const kn: Record<TKey, string> = {
   "nav.speak": "ಮಾತನಾಡಿ",
   "nav.register": "ದಾಖಲಿಸಿ",
   "nav.track": "ಸ್ಥಿತಿ",
+  "nav.main": "ಮುಖ್ಯ ಮೆನು",
+  "lang.label": "ಭಾಷೆ",
 
   "demo.badge": "ಪ್ರಾತ್ಯಕ್ಷಿಕೆ ಆವೃತ್ತಿ",
   "demo.banner":
-    "ಇದು ಪ್ರಾತ್ಯಕ್ಷಿಕೆ ಮಾತ್ರ. ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ, AI ಸಂಸ್ಕರಣೆ ಮತ್ತು ಸರ್ಕಾರಕ್ಕೆ ಸಲ್ಲಿಕೆ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.",
+    "ಇದು ಪ್ರಾತ್ಯಕ್ಷಿಕೆ ಮಾತ್ರ. ದೂರುಗಳನ್ನು ಯಾವುದೇ ಸರ್ಕಾರಿ ಇಲಾಖೆಗೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ, ಮತ್ತು AI ಸಂಸ್ಕರಣೆ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.",
 
   "home.eyebrow": "ನಾಗರಿಕ ದೂರು ಸಹಾಯಕ · ಪ್ರಾಯೋಗಿಕ",
   "home.title": "ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲೇ, ಮಾತನಾಡುವ ಮೂಲಕ ನಾಗರಿಕ ಸಮಸ್ಯೆಯನ್ನು ತಿಳಿಸಿ.",
   "home.subtitle":
-    "ರಸ್ತೆ ಗುಂಡಿ, ಕಸ, ನೀರು ಅಥವಾ ಬೀದಿ ದೀಪದ ಸಮಸ್ಯೆಗಳನ್ನು ಕನ್ನಡ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ವಿವರಿಸಿ. OneVoice India ಸರಿಯಾದ ಇಲಾಖೆಗೆ ಸ್ಪಷ್ಟ ದೂರನ್ನು ಸಿದ್ಧಪಡಿಸುತ್ತದೆ.",
+    "ರಸ್ತೆ ಗುಂಡಿ, ಕಸ, ನೀರು ಅಥವಾ ಬೀದಿ ದೀಪದ ಸಮಸ್ಯೆಗಳನ್ನು ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ವಿವರಿಸಿ. OneVoice India ಸರಿಯಾದ ಇಲಾಖೆಗೆ ಸ್ಪಷ್ಟ ದೂರನ್ನು ಸಿದ್ಧಪಡಿಸುತ್ತದೆ.",
   "home.chooseLang": "ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
   "home.start": "ಮಾತನಾಡಲು ಪ್ರಾರಂಭಿಸಿ",
+  "home.heroQuote": "“ಜಯನಗರದಲ್ಲಿ ದೊಡ್ಡ ಗುಂಡಿ ಇದೆ…”",
+  "home.heroAlt": "ಬೆಂಗಳೂರಿನ ಬೀದಿಯಲ್ಲಿ ಒಬ್ಬ ಮಹಿಳೆ ಮತ್ತು ಯುವಕ; ಯುವಕ ಫೋನ್‌ನಲ್ಲಿ ಮಾತನಾಡಿ ಸಮಸ್ಯೆ ತಿಳಿಸುತ್ತಿದ್ದಾನೆ",
   "home.registerTitle": "ದೂರು ದಾಖಲಿಸಿ",
   "home.registerDesc": "ಟೈಪ್ ಮಾಡಲು ಇಷ್ಟವೇ? ದೂರಿನ ವಿವರಗಳನ್ನು ನೇರವಾಗಿ ತುಂಬಿರಿ.",
   "home.trackTitle": "ದೂರಿನ ಸ್ಥಿತಿ ತಿಳಿಯಿರಿ",
   "home.trackDesc": "ನಿಮ್ಮ ಉಲ್ಲೇಖ ಸಂಖ್ಯೆಯಿಂದ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.",
   "home.howTitle": "ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ",
   "home.how1t": "ಮಾತನಾಡಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ",
-  "home.how1d": "ಸಮಸ್ಯೆಯನ್ನು ಕನ್ನಡ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ನಿಮ್ಮದೇ ಮಾತುಗಳಲ್ಲಿ ಹೇಳಿ.",
+  "home.how1d": "ಸಮಸ್ಯೆಯನ್ನು ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ನಿಮ್ಮದೇ ಮಾತುಗಳಲ್ಲಿ ಹೇಳಿ.",
   "home.how2t": "ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
   "home.how2d": "ವರ್ಗ, ಸ್ಥಳ ಮತ್ತು ಸೂಚಿತ ಇಲಾಖೆಯೊಂದಿಗೆ ದೂರನ್ನು ಸಿದ್ಧಪಡಿಸುತ್ತೇವೆ.",
   "home.how3t": "ದೃಢೀಕರಿಸಿ",
@@ -188,6 +238,7 @@ const kn: Record<TKey, string> = {
   "home.stat2": "ದೂರಿನ ವರ್ಗಗಳು",
   "home.stat3": "ದಾಖಲಿಸಲು ಹಂತಗಳು",
 
+  "steps.label": "ಪ್ರಗತಿ",
   "steps.speak": "ಮಾತು",
   "steps.details": "ವಿವರ",
   "steps.confirm": "ದೃಢೀಕರಣ",
@@ -195,9 +246,16 @@ const kn: Record<TKey, string> = {
 
   "voice.title": "ಏನು ಸಮಸ್ಯೆ ಎಂದು ಹೇಳಿ",
   "voice.subtitle": "ಸಮಸ್ಯೆ ಏನು ಮತ್ತು ಎಲ್ಲಿದೆ ಎಂದು ಸಹಜವಾಗಿ ಹೇಳಿ — ನಂತರ ಎಲ್ಲವನ್ನೂ ತಿದ್ದಬಹುದು.",
+  "voice.instructions":
+    "ಮೈಕ್ರೊಫೋನ್ ಒತ್ತಿ, ಸಮಸ್ಯೆ ಏನು ಮತ್ತು ಎಲ್ಲಿದೆ ಎಂದು ಹೇಳಿ. ಮುಗಿದ ನಂತರ ನಿಲ್ಲಿಸಿ ಒತ್ತಿರಿ.",
+  "voice.hear": "ಸೂಚನೆ ಕೇಳಿ",
+  "voice.readBack": "ಓದಿ ಹೇಳಿ",
+  "voice.stopReading": "ಓದುವುದನ್ನು ನಿಲ್ಲಿಸಿ",
   "voice.tabVoice": "ಮಾತನಾಡಿ",
   "voice.tabText": "ಟೈಪ್ ಮಾಡಿ",
+  "voice.inputMethod": "ನಮೂದಿಸುವ ವಿಧಾನ",
   "voice.tapToStart": "ಪ್ರಾರಂಭಿಸಲು ಮೈಕ್ರೊಫೋನ್ ಒತ್ತಿರಿ",
+  "voice.requesting": "ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿಗಾಗಿ ಕಾಯುತ್ತಿದೆ…",
   "voice.listening": "ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತಿದೆ…",
   "voice.stopped": "ರೆಕಾರ್ಡಿಂಗ್ ನಿಲ್ಲಿಸಲಾಗಿದೆ",
   "voice.start": "ಪ್ರಾರಂಭಿಸಿ",
@@ -207,7 +265,18 @@ const kn: Record<TKey, string> = {
   "voice.doneEdit": "ಮುಗಿಯಿತು",
   "voice.transcript": "ಲಿಪ್ಯಂತರ",
   "voice.transcriptEmpty": "ನೀವು ಮಾತನಾಡುತ್ತಿದ್ದಂತೆ ನಿಮ್ಮ ಮಾತುಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
-  "voice.demoNote": "ಪ್ರಾತ್ಯಕ್ಷಿಕೆ ಲಿಪ್ಯಂತರ: ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ, ಆದ್ದರಿಂದ ಮಾದರಿ ವಾಕ್ಯ ತೋರಿಸಲಾಗಿದೆ.",
+  "voice.privacyNote":
+    "ನಿಮ್ಮ ಮಾತನ್ನು ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನ ಧ್ವನಿ ಸೇವೆಯೇ ಪಠ್ಯವಾಗಿ ಬದಲಾಯಿಸುತ್ತದೆ. ಯಾವುದೇ ಸರ್ಕಾರಿ ವ್ಯವಸ್ಥೆಗೆ ಏನನ್ನೂ ಕಳುಹಿಸುವುದಿಲ್ಲ.",
+  "voice.unsupported":
+    "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ನಮೂದು ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು Chrome ಅಥವಾ Edge ಬಳಸಿ, ಇಲ್ಲವೇ ನಿಮ್ಮ ದೂರನ್ನು ಟೈಪ್ ಮಾಡಿ.",
+  "voice.err.denied":
+    "ಮೈಕ್ರೊಫೋನ್ ಬಳಕೆಗೆ ಅನುಮತಿ ಸಿಕ್ಕಿಲ್ಲ. ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ನಲ್ಲಿ ಮೈಕ್ರೊಫೋನ್‌ಗೆ ಅನುಮತಿ ನೀಡಿ, ಇಲ್ಲವೇ ದೂರನ್ನು ಟೈಪ್ ಮಾಡಿ.",
+  "voice.err.noSpeech": "ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. ಪ್ರಾರಂಭಿಸಿ ಒತ್ತಿ ಮತ್ತೊಮ್ಮೆ ಮಾತನಾಡಿ.",
+  "voice.err.noMic": "ಈ ಸಾಧನದಲ್ಲಿ ಮೈಕ್ರೊಫೋನ್ ಕಂಡುಬಂದಿಲ್ಲ.",
+  "voice.err.network": "ಧ್ವನಿ ಸೇವೆಯನ್ನು ತಲುಪಲಾಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "voice.err.lang":
+    "ಈ ಬ್ರೌಸರ್ ಆಯ್ಕೆಮಾಡಿದ ಭಾಷೆಯ ಮಾತನ್ನು ಗುರುತಿಸಲಾರದು. ಬೇರೆ ಬ್ರೌಸರ್ ಬಳಸಿ, ಇಲ್ಲವೇ ಟೈಪ್ ಮಾಡಿ.",
+  "voice.err.generic": "ಧ್ವನಿ ನಮೂದಿನಲ್ಲಿ ತೊಂದರೆಯಾಯಿತು. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಇಲ್ಲವೇ ಟೈಪ್ ಮಾಡಿ.",
   "voice.textLabel": "ನಿಮ್ಮ ದೂರನ್ನು ವಿವರಿಸಿ",
   "voice.textPlaceholder": "ಉದಾ: ಜಯನಗರ 5ನೇ ಕ್ರಾಸ್ ಬಸ್ ನಿಲ್ದಾಣದ ಹತ್ತಿರ ದೊಡ್ಡ ಗುಂಡಿ ಇದೆ…",
   "voice.continue": "ವಿವರಗಳಿಗೆ ಮುಂದುವರಿಸಿ",
@@ -215,6 +284,9 @@ const kn: Record<TKey, string> = {
   "voice.tip2": "ಪ್ರದೇಶ ಮತ್ತು ಹತ್ತಿರದ ಹೆಗ್ಗುರುತು ತಿಳಿಸಿ",
   "voice.tip3": "ಎಷ್ಟು ದಿನಗಳಿಂದ ಸಮಸ್ಯೆ ಇದೆ ಎಂದು ಹೇಳಿ",
   "voice.tipsTitle": "ಸ್ಪಷ್ಟ ದೂರಿಗೆ ಸಲಹೆಗಳು",
+
+  "tts.unsupported": "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಓದಿ ಹೇಳುವ ಸೌಲಭ್ಯ ಇಲ್ಲ.",
+  "tts.noVoice": "ಈ ಸಾಧನದಲ್ಲಿ ಆಯ್ಕೆಮಾಡಿದ ಭಾಷೆಯ ಧ್ವನಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಓದಿ ಹೇಳಲು ಸಾಧ್ಯವಿಲ್ಲ.",
 
   "details.title": "ದೂರಿನ ವಿವರಗಳು",
   "details.subtitle": "ಕೆಳಗಿನ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಪೂರ್ಣಗೊಳಿಸಿ. * ಗುರುತಿನ ಕ್ಷೇತ್ರಗಳು ಕಡ್ಡಾಯ.",
@@ -235,6 +307,9 @@ const kn: Record<TKey, string> = {
   "details.continue": "ಪರಿಶೀಲನೆಗೆ ಮುಂದುವರಿಸಿ",
   "details.autoFilled": "ನೀವು ಹೇಳಿದ್ದರಿಂದ ಮುಂಚಿತವಾಗಿ ತುಂಬಲಾಗಿದೆ",
   "details.required": "ದಯವಿಟ್ಟು ಎಲ್ಲಾ ಕಡ್ಡಾಯ ಕ್ಷೇತ್ರಗಳನ್ನು ತುಂಬಿರಿ.",
+  "details.err.category": "ದಯವಿಟ್ಟು ಒಂದು ವರ್ಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+  "details.err.description": "ದಯವಿಟ್ಟು ಸಮಸ್ಯೆಯನ್ನು ಕನಿಷ್ಠ 10 ಅಕ್ಷರಗಳಲ್ಲಿ ವಿವರಿಸಿ.",
+  "details.err.locality": "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಬಡಾವಣೆ ಅಥವಾ ವಾರ್ಡ್ ನಮೂದಿಸಿ.",
   "details.select": "ಆಯ್ಕೆಮಾಡಿ",
 
   "confirm.title": "ಪರಿಶೀಲಿಸಿ ಮತ್ತು ದೃಢೀಕರಿಸಿ",
@@ -252,7 +327,9 @@ const kn: Record<TKey, string> = {
   "confirm.cancelDesc": "ನೀವು ನಮೂದಿಸಿದ ಎಲ್ಲಾ ವಿವರಗಳು ಅಳಿಸಲ್ಪಡುತ್ತವೆ. ಇದನ್ನು ಹಿಂಪಡೆಯಲು ಸಾಧ್ಯವಿಲ್ಲ.",
   "confirm.cancelKeep": "ತಿದ್ದುವುದನ್ನು ಮುಂದುವರಿಸಿ",
   "confirm.cancelYes": "ಹೌದು, ರದ್ದುಮಾಡಿ",
-  "confirm.demoNote": "ಪ್ರಾತ್ಯಕ್ಷಿಕೆ: ದಾಖಲಿಸಿದಾಗ ಈ ಸಾಧನದಲ್ಲಿ ಮಾತ್ರ ಮಾದರಿ ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ ರಚನೆಯಾಗುತ್ತದೆ. ಯಾವುದೇ ಸರ್ಕಾರಿ ಇಲಾಖೆಗೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.",
+  "confirm.cancelled": "ದೂರು ರದ್ದುಗೊಂಡಿದೆ",
+  "confirm.demoNote":
+    "ಪ್ರಾತ್ಯಕ್ಷಿಕೆ: ದಾಖಲಿಸಿದಾಗ ಈ ಸಾಧನದಲ್ಲಿ ಮಾತ್ರ ಮಾದರಿ ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ ರಚನೆಯಾಗುತ್ತದೆ. ಯಾವುದೇ ಸರ್ಕಾರಿ ಇಲಾಖೆಗೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.",
   "confirm.empty": "ಪ್ರಗತಿಯಲ್ಲಿರುವ ದೂರು ಇಲ್ಲ",
   "confirm.emptyDesc": "ಮಾತನಾಡುವ ಮೂಲಕ ಅಥವಾ ದೂರಿನ ವಿವರಗಳನ್ನು ತುಂಬುವ ಮೂಲಕ ಪ್ರಾರಂಭಿಸಿ.",
 
@@ -261,6 +338,7 @@ const kn: Record<TKey, string> = {
   "track.placeholder": "ಉದಾ: OVI-KA-2026-104382",
   "track.search": "ಹುಡುಕಿ",
   "track.try": "ಮಾದರಿ ಪ್ರಯತ್ನಿಸಿ:",
+  "track.enterRef": "ದಯವಿಟ್ಟು ಉಲ್ಲೇಖ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ.",
   "track.notFound": "ಈ ಉಲ್ಲೇಖ ಸಂಖ್ಯೆಯ ದೂರು ಕಂಡುಬಂದಿಲ್ಲ.",
   "track.notFoundHint": "ಸಂಖ್ಯೆಯನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. ಉದಾ: OVI-KA-2026-104382.",
   "track.registered": "ಪ್ರಾತ್ಯಕ್ಷಿಕೆ ದೂರು ದಾಖಲಾಗಿದೆ",
@@ -273,6 +351,7 @@ const kn: Record<TKey, string> = {
   "track.yours": "ನಿಮ್ಮ ಇತ್ತೀಚಿನ ದೂರುಗಳು",
   "track.newComplaint": "ಇನ್ನೊಂದು ದೂರು ದಾಖಲಿಸಿ",
   "track.demoTag": "ಪ್ರಾತ್ಯಕ್ಷಿಕೆ",
+  "track.spoken": "ದೂರು ಸಂಖ್ಯೆ {ref}. ಈಗಿನ ಸ್ಥಿತಿ: {status}.",
 
   "status.registered": "ದಾಖಲಾಗಿದೆ",
   "status.assigned": "ಇಲಾಖೆಗೆ ನಿಯೋಜಿಸಲಾಗಿದೆ",
@@ -293,8 +372,193 @@ const kn: Record<TKey, string> = {
   "footer.disclaimer": "ಪ್ರಾಯೋಗಿಕ ಪ್ರಾತ್ಯಕ್ಷಿಕೆ · ಅಧಿಕೃತ ಸರ್ಕಾರಿ ಪೋರ್ಟಲ್ ಅಲ್ಲ",
 };
 
-export const dictionaries: Record<Lang, Record<TKey, string>> = { en, kn };
+const hi: Record<TKey, string> = {
+  "brand.name": "OneVoice India",
+  "brand.by": "वाणी लैब्स की पहल",
+  "brand.tagline": "बोलिए. जुड़िए. काम कराइए.",
 
-export function translate(lang: Lang, key: TKey): string {
-  return dictionaries[lang][key] ?? en[key];
+  "nav.home": "होम",
+  "nav.speak": "बोलें",
+  "nav.register": "दर्ज करें",
+  "nav.track": "स्थिति",
+  "nav.main": "मुख्य मेनू",
+  "lang.label": "भाषा",
+
+  "demo.badge": "डेमो संस्करण",
+  "demo.banner":
+    "यह केवल डेमो है. शिकायतें किसी सरकारी विभाग को नहीं भेजी जातीं, और AI प्रोसेसिंग अभी जुड़ी नहीं है.",
+
+  "home.eyebrow": "नागरिक शिकायत सहायक · पायलट",
+  "home.title": "अपनी भाषा में, सिर्फ़ बोलकर नागरिक समस्या की शिकायत करें.",
+  "home.subtitle":
+    "सड़क के गड्ढे, कचरा, पानी या स्ट्रीट लाइट की समस्या कन्नड़, हिन्दी या अंग्रेज़ी में बताइए. OneVoice India सही विभाग के लिए एक साफ़ शिकायत तैयार करता है.",
+  "home.chooseLang": "अपनी भाषा चुनें",
+  "home.start": "बोलना शुरू करें",
+  "home.heroQuote": "“जयनगर में एक बड़ा गड्ढा है…”",
+  "home.heroAlt": "बेंगलुरु की एक सड़क पर एक महिला और एक युवक; युवक फ़ोन पर बोलकर समस्या बता रहा है",
+  "home.registerTitle": "शिकायत दर्ज करें",
+  "home.registerDesc": "टाइप करना पसंद है? शिकायत का विवरण सीधे भरें.",
+  "home.trackTitle": "शिकायत की स्थिति देखें",
+  "home.trackDesc": "अपने संदर्भ नंबर से स्थिति जानें.",
+  "home.howTitle": "यह कैसे काम करता है",
+  "home.how1t": "बोलें या टाइप करें",
+  "home.how1d": "समस्या कन्नड़, हिन्दी या अंग्रेज़ी में, अपने शब्दों में बताइए.",
+  "home.how2t": "विवरण जाँचें",
+  "home.how2d": "हम इसे श्रेणी, जगह और सुझाए गए विभाग के साथ एक शिकायत में बदल देते हैं.",
+  "home.how3t": "पुष्टि करें",
+  "home.how3d": "जब तक आप सारांश देखकर पुष्टि नहीं करते, कुछ भी दर्ज नहीं होता.",
+  "home.how4t": "प्रगति देखें",
+  "home.how4d": "संदर्भ नंबर से हर चरण देखें, जब तक समस्या हल न हो जाए.",
+  "home.issuesTitle": "आज आप इन समस्याओं की शिकायत कर सकते हैं",
+  "home.stat1": "पायलट में भाषाएँ",
+  "home.stat2": "शिकायत की श्रेणियाँ",
+  "home.stat3": "दर्ज करने के चरण",
+
+  "steps.label": "प्रगति",
+  "steps.speak": "बोलें",
+  "steps.details": "विवरण",
+  "steps.confirm": "पुष्टि",
+  "steps.track": "स्थिति",
+
+  "voice.title": "बताइए, क्या समस्या है",
+  "voice.subtitle": "समस्या क्या है और कहाँ है, आराम से बोलिए — बाद में सब कुछ बदल सकते हैं.",
+  "voice.instructions":
+    "माइक्रोफ़ोन दबाइए और बताइए कि समस्या क्या है और कहाँ है. बोलना पूरा होने पर रोकें दबाइए.",
+  "voice.hear": "निर्देश सुनें",
+  "voice.readBack": "पढ़कर सुनाएँ",
+  "voice.stopReading": "सुनाना रोकें",
+  "voice.tabVoice": "बोलें",
+  "voice.tabText": "टाइप करें",
+  "voice.inputMethod": "लिखने का तरीका",
+  "voice.tapToStart": "शुरू करने के लिए माइक्रोफ़ोन दबाएँ",
+  "voice.requesting": "माइक्रोफ़ोन की अनुमति का इंतज़ार…",
+  "voice.listening": "सुन रहे हैं…",
+  "voice.stopped": "रिकॉर्डिंग रुक गई",
+  "voice.start": "शुरू करें",
+  "voice.stop": "रोकें",
+  "voice.retry": "फिर से",
+  "voice.edit": "बदलें",
+  "voice.doneEdit": "हो गया",
+  "voice.transcript": "लिखित रूप",
+  "voice.transcriptEmpty": "आप जैसे-जैसे बोलेंगे, आपके शब्द यहाँ दिखेंगे.",
+  "voice.privacyNote":
+    "आपकी आवाज़ को आपके ब्राउज़र की अपनी स्पीच सेवा टेक्स्ट में बदलती है. किसी सरकारी सिस्टम को कुछ नहीं भेजा जाता.",
+  "voice.unsupported":
+    "इस ब्राउज़र में बोलकर लिखने की सुविधा नहीं है. कृपया Chrome या Edge इस्तेमाल करें, या अपनी शिकायत टाइप करें.",
+  "voice.err.denied":
+    "माइक्रोफ़ोन की अनुमति नहीं मिली. ब्राउज़र की सेटिंग में माइक्रोफ़ोन की अनुमति दें, या शिकायत टाइप करें.",
+  "voice.err.noSpeech": "कुछ सुनाई नहीं दिया. शुरू करें दबाकर फिर से बोलिए.",
+  "voice.err.noMic": "इस डिवाइस पर कोई माइक्रोफ़ोन नहीं मिला.",
+  "voice.err.network": "स्पीच सेवा से संपर्क नहीं हो पाया. इंटरनेट कनेक्शन जाँचकर फिर कोशिश करें.",
+  "voice.err.lang":
+    "यह ब्राउज़र चुनी गई भाषा में आवाज़ नहीं पहचान पाता. कोई दूसरा ब्राउज़र आज़माएँ, या टाइप करें.",
+  "voice.err.generic": "बोलकर लिखने में कोई दिक्कत आई. फिर से कोशिश करें, या टाइप करें.",
+  "voice.textLabel": "अपनी शिकायत लिखें",
+  "voice.textPlaceholder": "उदाहरण: जयनगर 5th क्रॉस पर बस स्टॉप के पास एक बड़ा गड्ढा है…",
+  "voice.continue": "विवरण पर आगे बढ़ें",
+  "voice.tip1": "बताइए कि समस्या क्या है",
+  "voice.tip2": "इलाका और पास की कोई पहचान वाली जगह बताइए",
+  "voice.tip3": "बताइए कि समस्या कब से है",
+  "voice.tipsTitle": "साफ़ शिकायत के लिए सुझाव",
+
+  "tts.unsupported": "इस ब्राउज़र में पढ़कर सुनाने की सुविधा नहीं है.",
+  "tts.noVoice": "इस डिवाइस पर चुनी गई भाषा की आवाज़ इंस्टॉल नहीं है, इसलिए पढ़कर नहीं सुनाया जा सकता.",
+
+  "details.title": "शिकायत का विवरण",
+  "details.subtitle": "नीचे दिया विवरण जाँचें और पूरा करें. * वाले खाने ज़रूरी हैं.",
+  "details.category": "श्रेणी",
+  "details.description": "विवरण",
+  "details.descriptionHint": "समस्या क्या है, और कब से है?",
+  "details.location": "जगह",
+  "details.state": "राज्य",
+  "details.city": "शहर",
+  "details.locality": "इलाका / वार्ड",
+  "details.localityPh": "जैसे: जयनगर 4th ब्लॉक",
+  "details.exact": "सही जगह / पहचान का निशान",
+  "details.exactPh": "जैसे: 5th क्रॉस रोड, बस स्टॉप के सामने",
+  "details.department": "सुझाया गया विभाग",
+  "details.departmentHint": "श्रेणी और शहर के आधार पर सुझाया गया. अंतिम फ़ैसला संबंधित प्राधिकरण करेगा.",
+  "details.pickCategory": "सुझाया गया विभाग देखने के लिए श्रेणी चुनें.",
+  "details.editVoice": "बोलकर बदलें",
+  "details.continue": "जाँच के लिए आगे बढ़ें",
+  "details.autoFilled": "आपकी कही बात से पहले से भरा गया",
+  "details.required": "कृपया सभी ज़रूरी खाने भरें.",
+  "details.err.category": "कृपया एक श्रेणी चुनें.",
+  "details.err.description": "कृपया समस्या कम से कम 10 अक्षरों में बताइए.",
+  "details.err.locality": "कृपया अपना इलाका या वार्ड लिखें.",
+  "details.select": "चुनें",
+
+  "confirm.title": "जाँचें और पुष्टि करें",
+  "confirm.subtitle": "कृपया हर विवरण जाँच लें. आपकी पुष्टि के बाद ही शिकायत दर्ज होगी.",
+  "confirm.summary": "शिकायत का सारांश",
+  "confirm.language": "भाषा",
+  "confirm.inputMode": "कैसे दर्ज की",
+  "confirm.mode.voice": "बोलकर",
+  "confirm.mode.text": "टाइप करके",
+  "confirm.check": "मैं पुष्टि करता/करती हूँ कि यह विवरण सही है और मैं यह शिकायत दर्ज करना चाहता/चाहती हूँ.",
+  "confirm.register": "शिकायत दर्ज करें",
+  "confirm.edit": "बदलें",
+  "confirm.cancel": "शिकायत रद्द करें",
+  "confirm.cancelTitle": "क्या यह शिकायत रद्द करनी है?",
+  "confirm.cancelDesc": "आपका भरा हुआ सारा विवरण हट जाएगा. इसे वापस नहीं लाया जा सकता.",
+  "confirm.cancelKeep": "बदलाव जारी रखें",
+  "confirm.cancelYes": "हाँ, रद्द करें",
+  "confirm.cancelled": "शिकायत रद्द कर दी गई",
+  "confirm.demoNote":
+    "डेमो: दर्ज करने पर सिर्फ़ इसी डिवाइस पर एक नमूना संदर्भ नंबर बनता है. यह किसी सरकारी विभाग को नहीं भेजा जाता.",
+  "confirm.empty": "कोई शिकायत अधूरी नहीं है",
+  "confirm.emptyDesc": "बोलकर या शिकायत का विवरण भरकर शुरू करें.",
+
+  "track.title": "अपनी शिकायत की स्थिति देखें",
+  "track.subtitle": "शिकायत दर्ज करते समय मिला संदर्भ नंबर डालें.",
+  "track.placeholder": "जैसे: OVI-KA-2026-104382",
+  "track.search": "खोजें",
+  "track.try": "नमूना आज़माएँ:",
+  "track.enterRef": "कृपया संदर्भ नंबर डालें.",
+  "track.notFound": "इस संदर्भ नंबर से कोई शिकायत नहीं मिली.",
+  "track.notFoundHint": "नंबर जाँचकर फिर कोशिश करें. संदर्भ नंबर ऐसा दिखता है: OVI-KA-2026-104382.",
+  "track.registered": "डेमो शिकायत दर्ज हो गई",
+  "track.registeredDesc": "अपनी शिकायत की स्थिति जानने के लिए यह संदर्भ नंबर संभालकर रखें.",
+  "track.copy": "कॉपी करें",
+  "track.copied": "संदर्भ नंबर कॉपी हो गया",
+  "track.status": "स्थिति",
+  "track.timeline": "प्रगति",
+  "track.filed": "दर्ज करने की तारीख़",
+  "track.yours": "आपकी हाल की शिकायतें",
+  "track.newComplaint": "एक और शिकायत दर्ज करें",
+  "track.demoTag": "डेमो",
+  "track.spoken": "शिकायत नंबर {ref}. अभी की स्थिति: {status}.",
+
+  "status.registered": "दर्ज हो गई",
+  "status.assigned": "विभाग को सौंपी गई",
+  "status.in_progress": "काम चल रहा है",
+  "status.resolved": "हल हो गई",
+  "status.pending": "बाकी है",
+
+  "cat.pothole": "सड़क के गड्ढे",
+  "cat.pothole.d": "टूटी सड़क, खुले गड्ढे",
+  "cat.garbage": "कचरा उठाना",
+  "cat.garbage.d": "कचरा नहीं उठा, भरे हुए कूड़ेदान",
+  "cat.water": "पानी की सप्लाई",
+  "cat.water.d": "पानी नहीं, कम प्रेशर, रिसाव",
+  "cat.streetlight": "स्ट्रीट लाइट",
+  "cat.streetlight.d": "बंद, टिमटिमाती या टूटी हुई",
+
+  "footer.note": "हर भारतीय भाषा में सरकारी सेवाओं को आसान बनाने के लिए वाणी लैब्स की पहल.",
+  "footer.disclaimer": "पायलट डेमो · यह आधिकारिक सरकारी पोर्टल नहीं है",
+};
+
+export const dictionaries: Record<Lang, Record<TKey, string>> = { en, kn, hi };
+
+export function translate(lang: Lang, key: TKey, vars?: Record<string, string>): string {
+  let s = dictionaries[lang][key] ?? en[key];
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
+  return s;
+}
+
+/** Text available in every supported language. Legacy entries may be plain strings. */
+export type LocalizedText = Record<Lang, string>;
+
+export function localize(text: LocalizedText | string, lang: Lang): string {
+  return typeof text === "string" ? text : (text[lang] ?? text.en);
 }
