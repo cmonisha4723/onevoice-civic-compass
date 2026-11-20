@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- App state (language, in-progress complaint, demo submissions) lives in `src/lib/store.tsx` and persists to localStorage, read in `useEffect` — frontend-only pilot with no backend yet.
+- All UI copy goes through `src/lib/i18n.ts` (English + Kannada dictionaries, typed keys) — keeps both languages in sync.
+- Complaint rules (categories, department suggestion, validation, explicit-confirmation gate) live as pure functions in `src/lib/complaint.ts` with tests in `src/test/complaint.test.ts` — keeps business rules testable and out of components.
