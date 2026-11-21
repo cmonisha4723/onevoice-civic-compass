@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { translate, type Lang, type TKey } from "./i18n";
+import { isLang, translate, type Lang, type TKey } from "./i18n";
 import { emptyDraft, type Complaint, type Draft } from "./complaint";
 
 const KEYS = { lang: "onevoice.lang", draft: "onevoice.draft", complaints: "onevoice.complaints" };
@@ -8,7 +8,7 @@ interface AppState {
   hydrated: boolean;
   lang: Lang;
   setLang: (l: Lang) => void;
-  t: (k: TKey) => string;
+  t: (k: TKey, vars?: Record<string, string>) => string;
   draft: Draft | null;
   updateDraft: (patch: Partial<Draft>) => void;
   clearDraft: () => void;
@@ -43,7 +43,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const l = read<Lang>(KEYS.lang);
-    if (l === "en" || l === "kn") setLangState(l);
+    if (isLang(l)) setLangState(l);
     setDraft(read<Draft>(KEYS.draft));
     setComplaints(read<Complaint[]>(KEYS.complaints) ?? []);
     setHydrated(true);
@@ -87,7 +87,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       hydrated,
       lang,
       setLang,
-      t: (k) => translate(lang, k),
+      t: (k, vars) => translate(lang, k, vars),
       draft,
       updateDraft,
       clearDraft,

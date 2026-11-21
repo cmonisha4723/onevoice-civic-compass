@@ -20,9 +20,9 @@ export function SiteHeader() {
         <div className="h-1 tricolor-bar" aria-hidden />
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link to="/" aria-label="OneVoice India home">
-            <Logo by={t("brand.by")} />
+            <Logo by={t("brand.by")} className="min-w-0" />
           </Link>
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+          <nav className="hidden items-center gap-1 md:flex" aria-label={t("nav.main")}>
             {NAV.map((n) => (
               <Link
                 key={n.to}
@@ -40,7 +40,7 @@ export function SiteHeader() {
 
       {/* Mobile bottom navigation */}
       <nav
-        aria-label="Main"
+        aria-label={t("nav.main")}
         className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
         <div className="grid grid-cols-4">

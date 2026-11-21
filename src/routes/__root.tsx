@@ -87,14 +87,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "OneVoice India — Speak. Connect. Get Things Done." },
       {
         name: "description",
-        content: "Voice-first, multilingual civic complaint assistant by Vaani Labs.",
+        content: "Voice-first civic complaint assistant in Kannada, Hindi and English, by Vaani Labs.",
       },
       { name: "author", content: "Vaani Labs" },
       { name: "theme-color", content: "#1b2a5e" },
       { property: "og:title", content: "OneVoice India" },
       {
         property: "og:description",
-        content: "Voice-first, multilingual civic complaint assistant by Vaani Labs.",
+        content: "Voice-first civic complaint assistant in Kannada, Hindi and English, by Vaani Labs.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -109,7 +109,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap",
       },
     ],
   }),

@@ -14,12 +14,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { toast } from "sonner";
+import { ReadAloudButton } from "@/components/app/ReadAloudButton";
 import { StepIndicator } from "@/components/app/StepIndicator";
 import { PageIntro } from "@/components/app/PageIntro";
 import { DemoNotice } from "@/components/app/DemoNotice";
 import { ComplaintSummary } from "@/components/app/ComplaintSummary";
 import { useApp } from "@/lib/store";
-import { canRegister, missingFields, registerDraft } from "@/lib/complaint";
+import { canRegister, categoryLabelKey, missingFields, registerDraft, suggestDepartment } from "@/lib/complaint";
 
 export const Route = createFileRoute("/confirm")({
   head: () => ({
@@ -79,9 +81,23 @@ function ConfirmPage() {
       <section className="mt-6 overflow-hidden rounded-3xl border bg-card shadow-card">
         <div className="flex items-center justify-between border-b bg-muted px-5 py-3.5 sm:px-7">
           <h2 className="font-display text-base font-bold text-primary">{t("confirm.summary")}</h2>
+          <div className="flex items-center gap-1">
+          <ReadAloudButton
+            variant="ghost"
+            text={[
+              t("confirm.summary"),
+              draft.category ? t(categoryLabelKey(draft.category)) : "",
+              draft.description,
+              [draft.location, draft.locality, draft.city].filter(Boolean).join(", "),
+              suggestDepartment(draft.category, draft.city) ?? "",
+            ]
+              .filter(Boolean)
+              .join(". ")}
+          />
           <Button variant="ghost" size="sm" onClick={() => navigate({ to: "/complaint" })}>
             <Pencil /> {t("confirm.edit")}
           </Button>
+          </div>
         </div>
         <div className="p-5 sm:p-7">
           <ComplaintSummary data={draft} />
@@ -131,6 +147,7 @@ function ConfirmPage() {
                   className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   onClick={() => {
                     clearDraft();
+                    toast.success(t("confirm.cancelled"));
                     navigate({ to: "/" });
                   }}
                 >

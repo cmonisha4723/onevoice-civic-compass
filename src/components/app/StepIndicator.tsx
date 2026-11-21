@@ -8,7 +8,7 @@ const STEPS: TKey[] = ["steps.speak", "steps.details", "steps.confirm", "steps.t
 export function StepIndicator({ current }: { current: 0 | 1 | 2 | 3 }) {
   const { t } = useApp();
   return (
-    <ol className="flex items-center gap-1.5 sm:gap-2" aria-label="Progress">
+    <ol className="flex items-center gap-1.5 sm:gap-2" aria-label={t("steps.label")}>
       {STEPS.map((k, i) => {
         const done = i < current;
         const active = i === current;

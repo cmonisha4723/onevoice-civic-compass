@@ -32,5 +32,6 @@ use the editor.
 ## Project rules
 
 - App state (language, in-progress complaint, demo submissions) lives in `src/lib/store.tsx` and persists to localStorage, read in `useEffect` — frontend-only pilot with no backend yet.
-- All UI copy goes through `src/lib/i18n.ts` (English + Kannada dictionaries, typed keys) — keeps both languages in sync.
+- All UI copy goes through `src/lib/i18n.ts` (one typed dictionary per language, `Record<TKey,string>`) — the type forces every language to have every key.
+- Browser speech (recognition + synthesis) is wrapped in `src/lib/speech.ts` and called only from handlers/effects; the language's locale comes from `localeFor()` — keeps SSR safe and one source for locales.
 - Complaint rules (categories, department suggestion, validation, explicit-confirmation gate) live as pure functions in `src/lib/complaint.ts` with tests in `src/test/complaint.test.ts` — keeps business rules testable and out of components.

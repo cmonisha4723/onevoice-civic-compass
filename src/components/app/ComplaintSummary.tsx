@@ -1,7 +1,7 @@
 import { Building2, FileText, Languages, MapPin } from "lucide-react";
 import { useApp } from "@/lib/store";
 import { categoryLabelKey, suggestDepartment, type CategoryId } from "@/lib/complaint";
-import type { Lang } from "@/lib/i18n";
+import { languageName, type Lang } from "@/lib/i18n";
 import { CategoryIcon } from "./CategoryIcon";
 
 export interface SummaryData {
@@ -40,7 +40,7 @@ export function ComplaintSummary({ data }: { data: SummaryData }) {
         {department}
       </Row>
       <Row icon={<Languages className="size-4" />} label={t("confirm.language")}>
-        {data.language === "kn" ? "ಕನ್ನಡ (Kannada)" : "English"}
+        {languageName(data.language)}
       </Row>
     </dl>
   );

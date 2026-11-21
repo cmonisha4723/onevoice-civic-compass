@@ -1,4 +1,4 @@
-import type { Lang, TKey } from "./i18n";
+import type { Lang, LocalizedText, TKey } from "./i18n";
 
 export type CategoryId = "pothole" | "garbage" | "water" | "streetlight";
 export const CATEGORY_IDS: CategoryId[] = ["pothole", "garbage", "water", "streetlight"];
@@ -21,7 +21,7 @@ export interface Draft {
 export interface TimelineEvent {
   status: StatusId;
   at: string; // ISO date
-  note: string;
+  note: LocalizedText | string;
 }
 
 export interface Complaint extends Omit<Draft, "category" | "autoFilled"> {
@@ -114,10 +114,23 @@ export function suggestDepartment(category: CategoryId | null, city: string): st
 /* ---------- Keyword-based category suggestion ---------- */
 
 const KEYWORDS: Record<CategoryId, string[]> = {
-  pothole: ["pothole", "road", "crater", "pit", "ಗುಂಡಿ", "ರಸ್ತೆ"],
-  garbage: ["garbage", "waste", "trash", "dustbin", "bin", "ಕಸ", "ತ್ಯಾಜ್ಯ", "ತೊಟ್ಟಿ"],
-  water: ["water", "tanker", "pipeline", "tap", "leak", "ನೀರು", "ಟ್ಯಾಂಕರ್", "ಪೈಪ್"],
-  streetlight: ["streetlight", "street light", "lamp", "dark", "light", "ಬೀದಿ ದೀಪ", "ದೀಪ", "ಕತ್ತಲ"],
+  pothole: ["pothole", "road", "crater", "pit", "ಗುಂಡಿ", "ರಸ್ತೆ", "गड्ढ", "सड़क"],
+  garbage: ["garbage", "waste", "trash", "dustbin", "bin", "ಕಸ", "ತ್ಯಾಜ್ಯ", "ತೊಟ್ಟಿ", "कचरा", "कूड़ा", "कूड़े"],
+  water: ["water", "tanker", "pipeline", "tap", "leak", "ನೀರು", "ಟ್ಯಾಂಕರ್", "ಪೈಪ್", "पानी", "टैंकर", "पाइप", "नल"],
+  streetlight: [
+    "streetlight",
+    "street light",
+    "lamp",
+    "dark",
+    "light",
+    "ಬೀದಿ ದೀಪ",
+    "ದೀಪ",
+    "ಕತ್ತಲ",
+    "स्ट्रीट लाइट",
+    "लाइट",
+    "बत्ती",
+    "अंधेरा",
+  ],
 };
 
 export function suggestCategory(text: string): CategoryId | null {
@@ -135,35 +148,18 @@ export function suggestCategory(text: string): CategoryId | null {
 }
 
 const LOCALITIES: { match: string[]; name: string }[] = [
-  { match: ["jayanagar", "ಜಯನಗರ"], name: "Jayanagar 4th Block" },
-  { match: ["malleshwaram", "ಮಲ್ಲೇಶ್ವರ"], name: "Malleshwaram" },
-  { match: ["indiranagar", "ಇಂದಿರಾನಗರ"], name: "Indiranagar" },
-  { match: ["vijayanagar", "ವಿಜಯನಗರ"], name: "Vijayanagar 2nd Stage" },
-  { match: ["koramangala", "ಕೋರಮಂಗಲ"], name: "Koramangala" },
-  { match: ["whitefield", "ವೈಟ್‌ಫೀಲ್ಡ್"], name: "Whitefield" },
+  { match: ["jayanagar", "ಜಯನಗರ", "जयनगर"], name: "Jayanagar 4th Block" },
+  { match: ["malleshwaram", "ಮಲ್ಲೇಶ್ವರ", "मल्लेश्वरम"], name: "Malleshwaram" },
+  { match: ["indiranagar", "ಇಂದಿರಾನಗರ", "इंदिरानगर"], name: "Indiranagar" },
+  { match: ["vijayanagar", "ವಿಜಯನಗರ", "विजयनगर"], name: "Vijayanagar 2nd Stage" },
+  { match: ["koramangala", "ಕೋರಮಂಗಲ", "कोरमंगला"], name: "Koramangala" },
+  { match: ["whitefield", "ವೈಟ್‌ಫೀಲ್ಡ್", "व्हाइटफ़ील्ड", "व्हाइटफील्ड"], name: "Whitefield" },
 ];
 
 export function suggestLocality(text: string): string | null {
   const lower = text.toLowerCase();
   return LOCALITIES.find((l) => l.match.some((m) => lower.includes(m)))?.name ?? null;
 }
-
-/* ---------- Sample transcripts (demo only) ---------- */
-
-export const SAMPLE_TRANSCRIPTS: Record<Lang, string[]> = {
-  en: [
-    "There is a big pothole on 5th Cross Road near the Jayanagar 4th Block bus stop. Two-wheelers are falling at night. Please repair it soon.",
-    "Garbage has not been collected on our street for five days. It is near the Sri Rama temple in Malleshwaram and it smells very bad.",
-    "The streetlight outside house number 42, 2nd Main, Indiranagar has not been working for one week. The street is completely dark at night.",
-    "We have not received water supply for three days in Vijayanagar 2nd Stage. Please send a tanker or fix the pipeline.",
-  ],
-  kn: [
-    "ಜಯನಗರ 4ನೇ ಬ್ಲಾಕ್ ಬಸ್ ನಿಲ್ದಾಣದ ಹತ್ತಿರ 5ನೇ ಕ್ರಾಸ್ ರಸ್ತೆಯಲ್ಲಿ ದೊಡ್ಡ ಗುಂಡಿ ಇದೆ. ರಾತ್ರಿ ದ್ವಿಚಕ್ರ ವಾಹನಗಳು ಬೀಳುತ್ತಿವೆ. ದಯವಿಟ್ಟು ಬೇಗ ಸರಿಪಡಿಸಿ.",
-    "ಮಲ್ಲೇಶ್ವರಂನ ಶ್ರೀ ರಾಮ ದೇವಸ್ಥಾನದ ಹತ್ತಿರ ನಮ್ಮ ಬೀದಿಯಲ್ಲಿ ಐದು ದಿನಗಳಿಂದ ಕಸ ಸಂಗ್ರಹಿಸಿಲ್ಲ. ತುಂಬಾ ದುರ್ವಾಸನೆ ಬರುತ್ತಿದೆ.",
-    "ಇಂದಿರಾನಗರ 2ನೇ ಮುಖ್ಯ ರಸ್ತೆಯ ಮನೆ ಸಂಖ್ಯೆ 42ರ ಹೊರಗಿನ ಬೀದಿ ದೀಪ ಒಂದು ವಾರದಿಂದ ಉರಿಯುತ್ತಿಲ್ಲ. ರಾತ್ರಿ ಬೀದಿ ಸಂಪೂರ್ಣ ಕತ್ತಲಾಗಿದೆ.",
-    "ವಿಜಯನಗರ 2ನೇ ಹಂತದಲ್ಲಿ ಮೂರು ದಿನಗಳಿಂದ ನೀರು ಸರಬರಾಜು ಆಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಟ್ಯಾಂಕರ್ ಕಳುಹಿಸಿ ಅಥವಾ ಪೈಪ್‌ಲೈನ್ ಸರಿಪಡಿಸಿ.",
-  ],
-};
 
 /* ---------- Validation & registration ---------- */
 
@@ -209,7 +205,7 @@ export function registerDraft(d: Draft, now = new Date()): Complaint {
       {
         status: "registered",
         at: now.toISOString(),
-        note: "Demo complaint saved on this device. Not sent to any department.",
+        note: { en: "Demo complaint saved on this device. Not sent to any department.", kn: "ಪ್ರಾತ್ಯಕ್ಷಿಕೆ ದೂರನ್ನು ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ. ಯಾವುದೇ ಇಲಾಖೆಗೆ ಕಳುಹಿಸಿಲ್ಲ.", hi: "डेमो शिकायत इसी डिवाइस पर सेव हुई है. किसी विभाग को नहीं भेजी गई." },
       },
     ],
     demo: true,
@@ -234,9 +230,9 @@ export const SAMPLE_COMPLAINTS: Complaint[] = [
     createdAt: "2026-11-09T09:42:00.000Z",
     status: "in_progress",
     timeline: [
-      { status: "registered", at: "2026-11-09T09:42:00.000Z", note: "Complaint received via voice (English)." },
-      { status: "assigned", at: "2026-11-10T06:15:00.000Z", note: "Assigned to Assistant Executive Engineer, Jayanagar sub-division." },
-      { status: "in_progress", at: "2026-11-14T04:30:00.000Z", note: "Site inspected. Patchwork scheduled this week." },
+      { status: "registered", at: "2026-11-09T09:42:00.000Z", note: { en: "Complaint received via voice (English).", kn: "ಧ್ವನಿಯ ಮೂಲಕ ದೂರು ಸ್ವೀಕರಿಸಲಾಗಿದೆ (ಇಂಗ್ಲಿಷ್).", hi: "शिकायत आवाज़ से मिली (अंग्रेज़ी)." } },
+      { status: "assigned", at: "2026-11-10T06:15:00.000Z", note: { en: "Assigned to Assistant Executive Engineer, Jayanagar sub-division.", kn: "ಜಯನಗರ ಉಪವಿಭಾಗದ ಸಹಾಯಕ ಕಾರ್ಯಪಾಲಕ ಇಂಜಿನಿಯರ್ ಅವರಿಗೆ ನಿಯೋಜಿಸಲಾಗಿದೆ.", hi: "जयनगर उप-मंडल के सहायक कार्यकारी अभियंता को सौंपी गई." } },
+      { status: "in_progress", at: "2026-11-14T04:30:00.000Z", note: { en: "Site inspected. Patchwork scheduled this week.", kn: "ಸ್ಥಳ ಪರಿಶೀಲನೆ ಆಗಿದೆ. ಈ ವಾರ ಗುಂಡಿ ಮುಚ್ಚುವ ಕೆಲಸ ನಿಗದಿಯಾಗಿದೆ.", hi: "जगह का निरीक्षण हो गया. इस हफ़्ते गड्ढा भरने का काम तय है." } },
     ],
     demo: true,
   },
@@ -254,10 +250,10 @@ export const SAMPLE_COMPLAINTS: Complaint[] = [
     createdAt: "2026-11-02T13:05:00.000Z",
     status: "resolved",
     timeline: [
-      { status: "registered", at: "2026-11-02T13:05:00.000Z", note: "Complaint received via voice (Kannada)." },
-      { status: "assigned", at: "2026-11-02T16:20:00.000Z", note: "Assigned to ward garbage contractor, Ward 45." },
-      { status: "in_progress", at: "2026-11-03T03:10:00.000Z", note: "Collection vehicle dispatched." },
-      { status: "resolved", at: "2026-11-03T07:45:00.000Z", note: "Garbage cleared. Daily pickup resumed." },
+      { status: "registered", at: "2026-11-02T13:05:00.000Z", note: { en: "Complaint received via voice (Kannada).", kn: "ಧ್ವನಿಯ ಮೂಲಕ ದೂರು ಸ್ವೀಕರಿಸಲಾಗಿದೆ (ಕನ್ನಡ).", hi: "शिकायत आवाज़ से मिली (कन्नड़)." } },
+      { status: "assigned", at: "2026-11-02T16:20:00.000Z", note: { en: "Assigned to ward garbage contractor, Ward 45.", kn: "ವಾರ್ಡ್ 45ರ ಕಸ ಗುತ್ತಿಗೆದಾರರಿಗೆ ನಿಯೋಜಿಸಲಾಗಿದೆ.", hi: "वार्ड 45 के कचरा ठेकेदार को सौंपी गई." } },
+      { status: "in_progress", at: "2026-11-03T03:10:00.000Z", note: { en: "Collection vehicle dispatched.", kn: "ಕಸ ಸಂಗ್ರಹಣಾ ವಾಹನ ಕಳುಹಿಸಲಾಗಿದೆ.", hi: "कचरा उठाने वाली गाड़ी भेजी गई." } },
+      { status: "resolved", at: "2026-11-03T07:45:00.000Z", note: { en: "Garbage cleared. Daily pickup resumed.", kn: "ಕಸ ತೆರವುಗೊಳಿಸಲಾಗಿದೆ. ದಿನನಿತ್ಯದ ಸಂಗ್ರಹಣೆ ಮತ್ತೆ ಆರಂಭವಾಗಿದೆ.", hi: "कचरा हटा दिया गया. रोज़ कचरा उठना फिर शुरू हुआ." } },
     ],
     demo: true,
   },
@@ -275,8 +271,8 @@ export const SAMPLE_COMPLAINTS: Complaint[] = [
     createdAt: "2026-11-16T15:30:00.000Z",
     status: "assigned",
     timeline: [
-      { status: "registered", at: "2026-11-16T15:30:00.000Z", note: "Complaint received via text (English)." },
-      { status: "assigned", at: "2026-11-17T05:00:00.000Z", note: "Forwarded to the zonal electrical maintenance team." },
+      { status: "registered", at: "2026-11-16T15:30:00.000Z", note: { en: "Complaint received via text (English).", kn: "ಟೈಪ್ ಮಾಡಿದ ದೂರು ಸ್ವೀಕರಿಸಲಾಗಿದೆ (ಇಂಗ್ಲಿಷ್).", hi: "टाइप की गई शिकायत मिली (अंग्रेज़ी)." } },
+      { status: "assigned", at: "2026-11-17T05:00:00.000Z", note: { en: "Forwarded to the zonal electrical maintenance team.", kn: "ವಲಯ ವಿದ್ಯುತ್ ನಿರ್ವಹಣಾ ತಂಡಕ್ಕೆ ಕಳುಹಿಸಲಾಗಿದೆ.", hi: "ज़ोनल बिजली रखरखाव टीम को भेजी गई." } },
     ],
     demo: true,
   },

@@ -111,6 +111,7 @@ function ComplaintPage() {
             );
           })}
         </div>
+        {err("category") && <FieldError>{t("details.err.category")}</FieldError>}
       </section>
 
       {/* Description */}
@@ -127,6 +128,7 @@ function ComplaintPage() {
           aria-invalid={err("description")}
           className={cn("mt-3 min-h-32 rounded-2xl text-base leading-relaxed", err("description") && "border-destructive")}
         />
+        {err("description") && <FieldError>{t("details.err.description")}</FieldError>}
       </section>
 
       {/* Location */}
@@ -175,6 +177,7 @@ function ComplaintPage() {
               aria-invalid={err("locality")}
               className={cn("h-12 rounded-xl text-base", err("locality") && "border-destructive")}
             />
+            {err("locality") && <FieldError>{t("details.err.locality")}</FieldError>}
           </Field>
           <Field label={t("details.exact")} htmlFor="exact">
             <Input
@@ -233,4 +236,8 @@ function Field({
       {children}
     </div>
   );
+}
+
+function FieldError({ children }: { children: React.ReactNode }) {
+  return <p className="mt-2 text-sm font-medium text-destructive">{children}</p>;
 }

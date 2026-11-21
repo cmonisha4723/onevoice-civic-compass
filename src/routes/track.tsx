@@ -10,6 +10,8 @@ import { DemoNotice } from "@/components/app/DemoNotice";
 import { ComplaintSummary } from "@/components/app/ComplaintSummary";
 import { CategoryIcon } from "@/components/app/CategoryIcon";
 import { useApp } from "@/lib/store";
+import { localeFor, localize } from "@/lib/i18n";
+import { ReadAloudButton } from "@/components/app/ReadAloudButton";
 import {
   SAMPLE_COMPLAINTS,
   STATUS_FLOW,
@@ -52,7 +54,7 @@ export const Route = createFileRoute("/track")({
 function useFormatDate() {
   const { lang } = useApp();
   return (iso: string) =>
-    new Intl.DateTimeFormat(lang === "kn" ? "kn-IN" : "en-IN", {
+    new Intl.DateTimeFormat(localeFor(lang), {
       day: "numeric",
       month: "short",
       year: "numeric",
@@ -67,6 +69,7 @@ function TrackPage() {
   const { ref, created } = Route.useSearch();
   const navigate = useNavigate({ from: "/track" });
   const [query, setQuery] = useState(ref ?? "");
+  const [emptyError, setEmptyError] = useState(false);
 
   useEffect(() => setQuery(ref ?? ""), [ref]);
 
@@ -76,6 +79,7 @@ function TrackPage() {
   const submit = (e?: React.FormEvent) => {
     e?.preventDefault();
     const r = normaliseReference(query);
+    setEmptyError(!r);
     if (r) navigate({ search: { ref: r } });
   };
 
@@ -118,7 +122,11 @@ function TrackPage() {
           <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setEmptyError(false);
+            }}
+            aria-invalid={emptyError}
             placeholder={t("track.placeholder")}
             aria-label={t("track.placeholder")}
             className="h-14 rounded-2xl pl-12 font-display text-base uppercase tracking-wide placeholder:normal-case placeholder:tracking-normal"
@@ -129,6 +137,11 @@ function TrackPage() {
           <Search className="sm:hidden" />
         </Button>
       </form>
+      {emptyError && (
+        <p role="alert" className="mt-2 text-sm font-medium text-destructive">
+          {t("track.enterRef")}
+        </p>
+      )}
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
         <span className="text-muted-foreground">{t("track.try")}</span>
         {SAMPLE_COMPLAINTS.map((c) => (
@@ -209,7 +222,7 @@ function StatusPill({ status }: { status: StatusId }) {
 }
 
 function ComplaintResult({ complaint }: { complaint: Complaint }) {
-  const { t } = useApp();
+  const { t, lang } = useApp();
   const fmt = useFormatDate();
   const reached = STATUS_FLOW.indexOf(complaint.status);
 
@@ -235,7 +248,16 @@ function ComplaintResult({ complaint }: { complaint: Complaint }) {
       </section>
 
       <section className="rounded-3xl border bg-card p-5 shadow-card sm:p-7">
-        <h2 className="font-display text-lg font-bold text-primary">{t("track.timeline")}</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-display text-lg font-bold text-primary">{t("track.timeline")}</h2>
+          <ReadAloudButton
+            variant="ghost"
+            text={t("track.spoken", {
+              ref: complaint.reference.split("").join(" "),
+              status: t(statusLabelKey(complaint.status)),
+            })}
+          />
+        </div>
         <ol className="mt-5">
           {STATUS_FLOW.map((s, i) => {
             const event = complaint.timeline.find((e) => e.status === s);
@@ -263,7 +285,7 @@ function ComplaintResult({ complaint }: { complaint: Complaint }) {
                   {event ? (
                     <>
                       <p className="text-xs text-muted-foreground">{fmt(event.at)}</p>
-                      <p className="mt-1 text-sm text-foreground/80">{event.note}</p>
+                      <p className="mt-1 text-sm text-foreground/80">{localize(event.note, lang)}</p>
                     </>
                   ) : (
                     <p className="text-xs text-muted-foreground">{t("status.pending")}</p>

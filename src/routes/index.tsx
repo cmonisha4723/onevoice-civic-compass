@@ -11,11 +11,11 @@ import heroImg from "@/assets/hero-civic.webp";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "OneVoice India — Report civic issues by voice in Kannada or English" },
+      { title: "OneVoice India — Report civic issues by voice in Kannada, Hindi or English" },
       {
         name: "description",
         content:
-          "Speak in Kannada or English to report potholes, garbage, water supply and streetlight problems. A voice-first civic assistant by Vaani Labs.",
+          "Speak in Kannada, Hindi or English to report potholes, garbage, water supply and streetlight problems. A voice-first civic assistant by Vaani Labs.",
       },
       { property: "og:title", content: "OneVoice India — Speak. Connect. Get Things Done." },
       {
@@ -80,7 +80,7 @@ function Home() {
             <div className="absolute -inset-3 -z-0 rounded-[2rem] dot-grid" aria-hidden />
             <img
               src={heroImg}
-              alt="A woman and a young man on a Bengaluru street, one speaking into a phone to report a problem"
+              alt={t("home.heroAlt")}
               width={1000}
               height={914}
               className="relative aspect-[1000/914] w-full rounded-[1.75rem] border object-cover shadow-lift"
@@ -90,7 +90,7 @@ function Home() {
                 <Mic className="size-5" />
               </span>
               <p lang={lang} className="text-sm leading-snug text-foreground">
-                {lang === "kn" ? "“ಜಯನಗರದಲ್ಲಿ ದೊಡ್ಡ ಗುಂಡಿ ಇದೆ…”" : "“There's a big pothole in Jayanagar…”"}
+                {t("home.heroQuote")}
               </p>
             </div>
           </div>
@@ -147,7 +147,7 @@ function Home() {
               <h2 className="text-2xl font-bold sm:text-3xl">{t("home.issuesTitle")}</h2>
               <dl className="grid grid-cols-3 gap-3">
                 {[
-                  ["2", t("home.stat1")],
+                  ["3", t("home.stat1")],
                   ["4", t("home.stat2")],
                   ["3", t("home.stat3")],
                 ].map(([n, l]) => (

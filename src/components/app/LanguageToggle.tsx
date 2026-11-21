@@ -20,13 +20,13 @@ export function LanguageToggle({
   return (
     <div
       role="radiogroup"
-      aria-label="Language"
+      aria-label={app.t("lang.label")}
       className={cn(
         "inline-flex items-center gap-1 rounded-full border bg-card p-1 shadow-card",
         className,
       )}
     >
-      {size === "sm" && <Languages className="ml-1.5 size-4 text-muted-foreground" aria-hidden />}
+      {size === "sm" && <Languages className="ml-1.5 hidden size-4 text-muted-foreground sm:block" aria-hidden />}
       {LANGS.map((l) => {
         const active = current === l.id;
         return (
@@ -39,11 +39,18 @@ export function LanguageToggle({
             onClick={() => set(l.id)}
             className={cn(
               "cursor-pointer rounded-full font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              size === "lg" ? "px-5 py-2.5 text-base" : "px-3 py-1.5 text-sm",
+              size === "lg" ? "px-4 py-2.5 text-base sm:px-5" : "px-2.5 py-1.5 text-sm sm:px-3",
               active ? "bg-primary text-primary-foreground shadow-card" : "text-muted-foreground hover:text-primary",
             )}
           >
-            {l.native}
+            {size === "sm" ? (
+              <>
+                <span className="sm:hidden">{l.short}</span>
+                <span className="hidden sm:inline">{l.native}</span>
+              </>
+            ) : (
+              l.native
+            )}
           </button>
         );
       })}
