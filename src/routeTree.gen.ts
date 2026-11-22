@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as ComplaintRouteImport } from './routes/complaint'
 import { Route as ConfirmRouteImport } from './routes/confirm'
 import { Route as SpeakRouteImport } from './routes/speak'
@@ -18,6 +19,11 @@ import { Route as TrackRouteImport } from './routes/track'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssistantRoute = AssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ComplaintRoute = ComplaintRouteImport.update({
@@ -43,6 +49,7 @@ const TrackRoute = TrackRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/assistant': typeof AssistantRoute
   '/complaint': typeof ComplaintRoute
   '/confirm': typeof ConfirmRoute
   '/speak': typeof SpeakRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/assistant': typeof AssistantRoute
   '/complaint': typeof ComplaintRoute
   '/confirm': typeof ConfirmRoute
   '/speak': typeof SpeakRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/assistant': typeof AssistantRoute
   '/complaint': typeof ComplaintRoute
   '/confirm': typeof ConfirmRoute
   '/speak': typeof SpeakRoute
@@ -65,14 +74,23 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/complaint' | '/confirm' | '/speak' | '/track'
+  fullPaths:
+    '/' | '/assistant' | '/complaint' | '/confirm' | '/speak' | '/track'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/complaint' | '/confirm' | '/speak' | '/track'
-  id: '__root__' | '/' | '/complaint' | '/confirm' | '/speak' | '/track'
+  to: '/' | '/assistant' | '/complaint' | '/confirm' | '/speak' | '/track'
+  id:
+    | '__root__'
+    | '/'
+    | '/assistant'
+    | '/complaint'
+    | '/confirm'
+    | '/speak'
+    | '/track'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AssistantRoute: typeof AssistantRoute
   ComplaintRoute: typeof ComplaintRoute
   ConfirmRoute: typeof ConfirmRoute
   SpeakRoute: typeof SpeakRoute
@@ -86,6 +104,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assistant': {
+      id: '/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof AssistantRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/complaint': {
@@ -121,6 +146,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AssistantRoute: AssistantRoute,
   ComplaintRoute: ComplaintRoute,
   ConfirmRoute: ConfirmRoute,
   SpeakRoute: SpeakRoute,

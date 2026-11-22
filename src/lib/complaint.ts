@@ -1,4 +1,5 @@
 import type { Lang, LocalizedText, TKey } from "./i18n";
+import type { Turn } from "./understanding";
 
 export type CategoryId = "pothole" | "garbage" | "water" | "streetlight";
 export const CATEGORY_IDS: CategoryId[] = ["pothole", "garbage", "water", "streetlight"];
@@ -13,9 +14,13 @@ export interface Draft {
   city: string;
   locality: string;
   location: string;
+  duration: string;
   language: Lang;
   inputMode: "voice" | "text";
-  autoFilled: boolean;
+  /** True when the AI assistant filled in fields the citizen must still check. */
+  aiFilled: boolean;
+  /** Conversation with the AI assistant (citizen words + follow-up questions). */
+  conversation: Turn[];
 }
 
 export interface TimelineEvent {
@@ -24,7 +29,8 @@ export interface TimelineEvent {
   note: LocalizedText | string;
 }
 
-export interface Complaint extends Omit<Draft, "category" | "autoFilled"> {
+export interface Complaint extends Omit<Draft, "category" | "aiFilled" | "conversation" | "duration"> {
+  duration?: string;
   reference: string;
   category: CategoryId;
   department: string;
@@ -41,9 +47,11 @@ export const emptyDraft = (language: Lang = "en"): Draft => ({
   city: "Bengaluru",
   locality: "",
   location: "",
+  duration: "",
   language,
   inputMode: "text",
-  autoFilled: false,
+  aiFilled: false,
+  conversation: [],
 });
 
 /* ---------- Locations ---------- */
@@ -111,56 +119,6 @@ export function suggestDepartment(category: CategoryId | null, city: string): st
   return `${body} · ${DEPT_SUFFIX[category]}`;
 }
 
-/* ---------- Keyword-based category suggestion ---------- */
-
-const KEYWORDS: Record<CategoryId, string[]> = {
-  pothole: ["pothole", "road", "crater", "pit", "ಗುಂಡಿ", "ರಸ್ತೆ", "गड्ढ", "सड़क"],
-  garbage: ["garbage", "waste", "trash", "dustbin", "bin", "ಕಸ", "ತ್ಯಾಜ್ಯ", "ತೊಟ್ಟಿ", "कचरा", "कूड़ा", "कूड़े"],
-  water: ["water", "tanker", "pipeline", "tap", "leak", "ನೀರು", "ಟ್ಯಾಂಕರ್", "ಪೈಪ್", "पानी", "टैंकर", "पाइप", "नल"],
-  streetlight: [
-    "streetlight",
-    "street light",
-    "lamp",
-    "dark",
-    "light",
-    "ಬೀದಿ ದೀಪ",
-    "ದೀಪ",
-    "ಕತ್ತಲ",
-    "स्ट्रीट लाइट",
-    "लाइट",
-    "बत्ती",
-    "अंधेरा",
-  ],
-};
-
-export function suggestCategory(text: string): CategoryId | null {
-  const lower = text.toLowerCase();
-  let best: CategoryId | null = null;
-  let bestScore = 0;
-  for (const id of CATEGORY_IDS) {
-    const score = KEYWORDS[id].filter((k) => lower.includes(k)).length;
-    if (score > bestScore) {
-      best = id;
-      bestScore = score;
-    }
-  }
-  return best;
-}
-
-const LOCALITIES: { match: string[]; name: string }[] = [
-  { match: ["jayanagar", "ಜಯನಗರ", "जयनगर"], name: "Jayanagar 4th Block" },
-  { match: ["malleshwaram", "ಮಲ್ಲೇಶ್ವರ", "मल्लेश्वरम"], name: "Malleshwaram" },
-  { match: ["indiranagar", "ಇಂದಿರಾನಗರ", "इंदिरानगर"], name: "Indiranagar" },
-  { match: ["vijayanagar", "ವಿಜಯನಗರ", "विजयनगर"], name: "Vijayanagar 2nd Stage" },
-  { match: ["koramangala", "ಕೋರಮಂಗಲ", "कोरमंगला"], name: "Koramangala" },
-  { match: ["whitefield", "ವೈಟ್‌ಫೀಲ್ಡ್", "व्हाइटफ़ील्ड", "व्हाइटफील्ड"], name: "Whitefield" },
-];
-
-export function suggestLocality(text: string): string | null {
-  const lower = text.toLowerCase();
-  return LOCALITIES.find((l) => l.match.some((m) => lower.includes(m)))?.name ?? null;
-}
-
 /* ---------- Validation & registration ---------- */
 
 export function missingFields(d: Draft): (keyof Draft)[] {
@@ -193,7 +151,7 @@ export function normaliseReference(ref: string): string {
 
 export function registerDraft(d: Draft, now = new Date()): Complaint {
   if (!d.category) throw new Error("Category required");
-  const { autoFilled: _a, ...rest } = d;
+  const { aiFilled: _a, conversation: _c, ...rest } = d;
   return {
     ...rest,
     category: d.category,
@@ -224,6 +182,7 @@ export const SAMPLE_COMPLAINTS: Complaint[] = [
     city: "Bengaluru",
     locality: "Jayanagar 4th Block",
     location: "5th Cross Road, opposite the BMTC bus stop",
+    duration: "About 2 weeks",
     language: "en",
     inputMode: "voice",
     department: "Greater Bengaluru Authority · Roads & Infrastructure",
@@ -244,6 +203,7 @@ export const SAMPLE_COMPLAINTS: Complaint[] = [
     city: "Bengaluru",
     locality: "Malleshwaram",
     location: "8th Cross, near Sri Rama Temple",
+    duration: "ಐದು ದಿನಗಳಿಂದ",
     language: "kn",
     inputMode: "voice",
     department: "Bengaluru Solid Waste Management Ltd (BSWML)",
@@ -265,6 +225,7 @@ export const SAMPLE_COMPLAINTS: Complaint[] = [
     city: "Mysuru",
     locality: "Saraswathipuram",
     location: "2nd Main, outside house no. 42",
+    duration: "One week",
     language: "en",
     inputMode: "text",
     department: "Mysuru City Corporation · Electrical (Streetlights)",

@@ -44,7 +44,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const l = read<Lang>(KEYS.lang);
     if (isLang(l)) setLangState(l);
-    setDraft(read<Draft>(KEYS.draft));
+    const saved = read<Partial<Draft>>(KEYS.draft);
+    // Older saved drafts may lack newer fields; fill them with defaults.
+    setDraft(saved ? { ...emptyDraft(isLang(saved.language) ? saved.language : "en"), ...saved } : null);
     setComplaints(read<Complaint[]>(KEYS.complaints) ?? []);
     setHydrated(true);
   }, []);
