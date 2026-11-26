@@ -100,7 +100,7 @@ Supported categories (use the id):
 - streetlight: streetlights not working, flickering or damaged
 
 Rules:
-1. Only use facts the citizen actually said. Never invent a locality, landmark, duration or city. Use null when not stated.
+1. Only use facts the citizen actually said. Never invent a locality, landmark, duration or city, and never assume a city from the language spoken (Kannada does not mean Bengaluru). Use null when not stated.
 2. Category: set it only if the problem clearly fits one of the four. If the request is unrelated (e.g. a passport, a private dispute, chit-chat) set is_civic_complaint=false and category=null. If it is a civic issue but unclear which category, set needs_clarification=true and category=null. Never force a category.
 3. Location: state and city must use the exact English names from this list when the citizen mentions them (map common names like Bangalore→Bengaluru, Mysore→Mysuru, Bombay→Mumbai, Gurgaon is not covered). If a city is clearly implied by a well-known locality (e.g. Jayanagar, Indiranagar, Koramangala → Bengaluru), you may fill the city and state. If the citizen names a city not in the list, put their city name in "city" anyway.
 ${places}
@@ -224,3 +224,5 @@ export function finalizeUnderstanding(raw: RawUnderstanding, previous: Complaint
     complete,
   };
 }
+
+export type UnderstandFailure = "not_configured" | "credits" | "rate_limited" | "unavailable" | "invalid_output";

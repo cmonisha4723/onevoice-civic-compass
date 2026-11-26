@@ -26,8 +26,7 @@ import { useApp } from "@/lib/store";
 import { categoryLabelKey, type Draft } from "@/lib/complaint";
 import type { TKey } from "@/lib/i18n";
 import { understandComplaint } from "@/lib/understand.functions";
-import type { UnderstandFailure } from "@/lib/understand.server";
-import type { ComplaintFields, FieldId, Turn, Understanding } from "@/lib/understanding";
+import type { UnderstandFailure, ComplaintFields, FieldId, Turn, Understanding } from "@/lib/understanding";
 import { useDictation } from "@/hooks/use-dictation";
 import { cn } from "@/lib/utils";
 

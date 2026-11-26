@@ -4,7 +4,6 @@ import {
   emptyDraft,
   findComplaint,
   generateReference,
-  suggestCategory,
   suggestDepartment,
   type Draft,
 } from "@/lib/complaint";
@@ -25,19 +24,6 @@ describe("registration requires explicit confirmation", () => {
   });
   it("refuses a confirmed complaint missing its category", () => {
     expect(canRegister({ ...complete, category: null }, true)).toBe(false);
-  });
-});
-
-describe("category suggestion covers the four pilot categories", () => {
-  it.each([
-    ["There is a big pothole on 5th Cross Road", "pothole"],
-    ["Garbage has not been collected for five days", "garbage"],
-    ["No water supply for three days, send a tanker", "water"],
-    ["The streetlight is not working, street is dark", "streetlight"],
-    ["ಐದು ದಿನಗಳಿಂದ ಕಸ ಸಂಗ್ರಹಿಸಿಲ್ಲ", "garbage"],
-    ["ಬೀದಿ ದೀಪ ಉರಿಯುತ್ತಿಲ್ಲ, ರಸ್ತೆ ಕತ್ತಲಾಗಿದೆ", "streetlight"],
-  ])("%s -> %s", (text, expected) => {
-    expect(suggestCategory(text)).toBe(expected);
   });
 });
 

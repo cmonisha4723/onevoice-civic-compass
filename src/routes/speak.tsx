@@ -8,7 +8,6 @@ import { StepIndicator } from "@/components/app/StepIndicator";
 import { PageIntro } from "@/components/app/PageIntro";
 import { ReadAloudButton } from "@/components/app/ReadAloudButton";
 import { useApp } from "@/lib/store";
-import { suggestCategory, suggestLocality } from "@/lib/complaint";
 import { languageName, type TKey } from "@/lib/i18n";
 import {
   classifyRecognitionError,
@@ -189,18 +188,13 @@ function SpeakPage() {
   const canContinue = text.trim().length >= 10 && !active;
 
   const proceed = () => {
-    const category = suggestCategory(text);
-    const locality = suggestLocality(text);
-    const autoFilled = !!(category || locality);
     updateDraft({
       description: text.trim(),
       inputMode: mode,
       language: lang,
-      ...(category && !draft?.category ? { category } : {}),
-      ...(locality && !draft?.locality ? { locality, state: "Karnataka", city: "Bengaluru" } : {}),
-      autoFilled,
+      conversation: [{ role: "user", text: text.trim() }],
     });
-    navigate({ to: "/complaint" });
+    navigate({ to: "/assistant" });
   };
 
   const mm = String(Math.floor(seconds / 60)).padStart(2, "0");

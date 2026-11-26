@@ -8,9 +8,9 @@ import {
   type RawUnderstanding,
   type Turn,
   type Understanding,
+  type UnderstandFailure,
 } from "./understanding";
 
-export type UnderstandFailure = "not_configured" | "credits" | "rate_limited" | "unavailable" | "invalid_output";
 export type UnderstandResult = { ok: true; result: Understanding } | { ok: false; reason: UnderstandFailure };
 
 const MODEL = "openai/gpt-6-astra";

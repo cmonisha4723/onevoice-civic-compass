@@ -65,7 +65,7 @@ function ComplaintPage() {
       <StepIndicator current={1} />
       <PageIntro className="mt-8" title={t("details.title")} subtitle={t("details.subtitle")} />
 
-      {draft.autoFilled && (
+      {draft.aiFilled && (
         <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-semibold text-primary">
           <Sparkles className="size-3.5" /> {t("details.autoFilled")}
         </p>
@@ -179,6 +179,15 @@ function ComplaintPage() {
             />
             {err("locality") && <FieldError>{t("details.err.locality")}</FieldError>}
           </Field>
+          <Field label={t("details.duration")} htmlFor="duration">
+            <Input
+              id="duration"
+              value={draft.duration}
+              onChange={(e) => updateDraft({ duration: e.target.value })}
+              placeholder={t("details.durationPh")}
+              className="h-12 rounded-xl text-base"
+            />
+          </Field>
           <Field label={t("details.exact")} htmlFor="exact">
             <Input
               id="exact"
@@ -197,7 +206,7 @@ function ComplaintPage() {
           <Building2 className="size-6" />
         </span>
         <div>
-          <h2 className="text-sm font-bold uppercase tracking-wider text-green">{t("details.department")}</h2>
+          <h2 className="text-sm font-bold uppercase tracking-wider text-green">{t("ai.deptLabel")}</h2>
           <p className="mt-1 font-display text-lg font-bold text-foreground">
             {department ?? <span className="font-sans text-base font-medium text-muted-foreground">{t("details.pickCategory")}</span>}
           </p>

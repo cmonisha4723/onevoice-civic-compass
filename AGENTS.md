@@ -35,3 +35,4 @@ use the editor.
 - All UI copy goes through `src/lib/i18n.ts` (one typed dictionary per language, `Record<TKey,string>`) — the type forces every language to have every key.
 - Browser speech (recognition + synthesis) is wrapped in `src/lib/speech.ts` and called only from handlers/effects; the language's locale comes from `localeFor()` — keeps SSR safe and one source for locales.
 - Complaint rules (categories, department suggestion, validation, explicit-confirmation gate) live as pure functions in `src/lib/complaint.ts` with tests in `src/test/complaint.test.ts` — keeps business rules testable and out of components.
+- AI complaint understanding runs only server-side: `understand.functions.ts` (validated server fn) → `understand.server.ts` (AI gateway call) → pure post-processing in `src/lib/understanding.ts`, tested in `src/test/understanding.test.ts` — AI output is never trusted for required fields, supported cities or department mapping.

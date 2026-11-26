@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dictionaries, isLang, localeFor, translate, type Lang, type TKey } from "@/lib/i18n";
 import { classifyRecognitionError, pickVoice } from "@/lib/speech";
-import { suggestCategory, suggestLocality } from "@/lib/complaint";
 
 describe("speech locales follow the selected language", () => {
   it.each([
@@ -69,16 +68,3 @@ describe("voice selection for read-aloud", () => {
   });
 });
 
-describe("Hindi complaints are understood", () => {
-  it.each([
-    ["जयनगर में सड़क पर बड़ा गड्ढा है", "pothole"],
-    ["पाँच दिन से कचरा नहीं उठा", "garbage"],
-    ["तीन दिन से पानी नहीं आया", "water"],
-    ["स्ट्रीट लाइट बंद है, रात को अंधेरा रहता है", "streetlight"],
-  ])("%s -> %s", (text, expected) => {
-    expect(suggestCategory(text)).toBe(expected);
-  });
-  it("recognises a Hindi locality name", () => {
-    expect(suggestLocality("इंदिरानगर में लाइट खराब है")).toBe("Indiranagar");
-  });
-});

@@ -1,4 +1,4 @@
-import { Building2, FileText, Languages, MapPin } from "lucide-react";
+import { Building2, Clock, FileText, Languages, MapPin } from "lucide-react";
 import { useApp } from "@/lib/store";
 import { categoryLabelKey, suggestDepartment, type CategoryId } from "@/lib/complaint";
 import { languageName, type Lang } from "@/lib/i18n";
@@ -11,6 +11,7 @@ export interface SummaryData {
   city: string;
   locality: string;
   location: string;
+  duration?: string;
   language: Lang;
   department?: string;
 }
@@ -36,7 +37,12 @@ export function ComplaintSummary({ data }: { data: SummaryData }) {
       <Row icon={<MapPin className="size-4" />} label={t("details.location")}>
         {address}
       </Row>
-      <Row icon={<Building2 className="size-4" />} label={t("details.department")}>
+      {data.duration && (
+        <Row icon={<Clock className="size-4" />} label={t("details.duration")}>
+          <span lang={data.language}>{data.duration}</span>
+        </Row>
+      )}
+      <Row icon={<Building2 className="size-4" />} label={t("ai.deptLabel")}>
         {department}
       </Row>
       <Row icon={<Languages className="size-4" />} label={t("confirm.language")}>
