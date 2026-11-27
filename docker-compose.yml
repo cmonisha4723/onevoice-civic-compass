@@ -1,0 +1,14 @@
+services:
+  onevoice:
+    build: .
+    image: onevoice-india:latest
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      HOST: "0.0.0.0"
+      # Optional: AI complaint understanding. Leave empty to run without AI;
+      # the app then shows an "AI not configured" message and allows manual entry.
+      LOVABLE_API_KEY: ${LOVABLE_API_KEY:-}
+      LOVABLE_AI_GATEWAY_URL: ${LOVABLE_AI_GATEWAY_URL:-https://ai.gateway.lovable.dev}
