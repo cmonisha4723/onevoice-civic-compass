@@ -12,7 +12,7 @@ describe("AI output post-processing", () => {
   });
   it("flags cities outside the pilot instead of accepting them", () => {
     const r = finalizeUnderstanding(raw({ category: "water", description: "No water for days", city: "Gurgaon", locality: "Sector 5" }), empty);
-    expect(r.city ?? r.fields.city).toBeNull();
+    expect(r.fields.city).toBeNull();
     expect(r.unsupportedCity).toBe("Gurgaon");
     expect(r.complete).toBe(false);
   });
