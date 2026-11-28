@@ -45,7 +45,7 @@ src/
 | `LOVABLE_AI_GATEWAY_URL` | Gateway URL (default `https://ai.gateway.lovable.dev`). |
 | `PORT` / `HOST` | Server port and interface (default `3000` / `0.0.0.0` in Docker). |
 
-Copy `.env.example` to `.env` if you want to set them. Never commit `.env`.
+No `.env` file or AI credentials are required. For optional AI, copy `.env.example` to `.env` and supply a valid key. Compose reads this file automatically; direct Node execution needs exported environment variables or `node --env-file=.env`. Never commit `.env` or put keys in browser code.
 
 ## Run locally (Bun)
 ```sh
@@ -53,7 +53,8 @@ bun install --frozen-lockfile
 bun run dev          # development server
 bun run test         # run the test suite
 NITRO_PRESET=node-server bun run build
-node .output/server/index.mjs   # production server on http://localhost:3000
+PORT=3000 HOST=0.0.0.0 node .output/server/index.mjs
+# production server on http://localhost:3000; Node.js 22 required
 ```
 
 ## Run with Docker
@@ -65,10 +66,16 @@ Or without Compose:
 ```sh
 docker build -t onevoice-india .
 docker run --rm -p 3000:3000 onevoice-india
-# with AI enabled:
-docker run --rm -p 3000:3000 -e LOVABLE_API_KEY=your_key onevoice-india
+# with AI enabled (export LOVABLE_API_KEY securely first):
+docker run --rm -p 3000:3000 -e LOVABLE_API_KEY onevoice-india
 ```
 The image runs the test suite during build, so a failing test stops the build.
+The build also checks that `.output/server/index.mjs` exists. Runtime uses Node.js 22 slim as a non-root user; no compiler or source checkout is needed in the final image. Compose uses `unless-stopped` and has no mandatory `env_file`.
+
+Stop Compose with `docker compose down`. Use `docker compose up --build -d` to run in the background.
+
+## GitHub submission
+Commit the application source, `public/`, configuration files, `package.json`, `bun.lock`, `bunfig.toml`, `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `.env.example` and this README. Do not commit dependencies, generated build output, caches or real credentials. Connect the existing project to your GitHub repository using Lovable's GitHub connection, or push your local checkout to a repository you own. Supply the repository and demo links requested by the hackathon; verify any additional Round 2 requirements against its official instructions.
 
 ## Browser support for voice
 Speech recognition works best in Chrome or Edge (desktop and Android). Firefox does not support it; you can type instead. Read-aloud voices depend on the voices installed on the device. The microphone needs `localhost` or HTTPS.
@@ -76,3 +83,15 @@ Speech recognition works best in Chrome or Edge (desktop and Android). Firefox d
 ## Limitations
 - Demo only: no government submission, and data stays in one browser.
 - AI understanding needs a valid `LOVABLE_API_KEY`.
+
+## Verification results
+- Clean temporary checkout: `bun install --frozen-lockfile` succeeded with Bun 1.4.4. No dependencies were added or changed.
+- Existing test suite: **30 tests passed across 4 files**.
+- Standalone production build: `NITRO_PRESET=node-server bun run build` succeeded outside Lovable's sandbox environment and produced `.output/server/index.mjs`.
+- Node 22 server: started on `0.0.0.0:3000` with no `.env` file and both AI environment variables unset. The actual OneVoice India homepage returned HTTP 200.
+- Chromium production checks: English, Kannada and Hindi language selection persisted after reload. In each language, submitting typed text showed the honest AI-not-configured message, manual details entry worked, unchecked confirmation blocked registration, a demo reference was created, and tracking found the complaint after a fresh lookup and reload. No browser runtime errors occurred.
+- Docker is unavailable in the verification environment. **Neither `docker build` nor `docker compose up --build` was executed.** The standalone production checks are not a substitute for container testing.
+- Still required locally: run the Docker commands above, verify port 3000 inside the container, optionally test a valid AI key, and test actual microphone recognition and installed text-to-speech voices on your target browser/device.
+- `.gitignore` already excludes `.env`, environment variants, dependencies, output and caches; `.env.example` is the only intended environment template in Git. Docker also excludes local settings and secrets from its build context.
+
+Files prepared: `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `.env.example`, `README.md`, `.gitignore`; architecture notes are in `AGENTS.md` and the remaining container verification task is in `roadmap.md`. Application source, translations, speech code and dependencies were not changed.

@@ -36,3 +36,5 @@ use the editor.
 - Browser speech (recognition + synthesis) is wrapped in `src/lib/speech.ts` and called only from handlers/effects; the language's locale comes from `localeFor()` — keeps SSR safe and one source for locales.
 - Complaint rules (categories, department suggestion, validation, explicit-confirmation gate) live as pure functions in `src/lib/complaint.ts` with tests in `src/test/complaint.test.ts` — keeps business rules testable and out of components.
 - AI complaint understanding runs only server-side: `understand.functions.ts` (validated server fn) → `understand.server.ts` (AI gateway call) → pure post-processing in `src/lib/understanding.ts`, tested in `src/test/understanding.test.ts` — AI output is never trusted for required fields, supported cities or department mapping.
+- Docker builds use Nitro's `node-server` preset and ship only `.output` to Node 22; leave Lovable's default build target unchanged so container deployment does not alter the preview or publishing.
+- Compose must start without an env file or AI credentials; optional gateway secrets are injected only at runtime so the manual demo remains independently runnable.
