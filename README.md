@@ -90,8 +90,13 @@ Speech recognition works best in Chrome or Edge (desktop and Android). Firefox d
 - Standalone production build: `NITRO_PRESET=node-server bun run build` succeeded outside Lovable's sandbox environment and produced `.output/server/index.mjs`.
 - Node 22 server: started on `0.0.0.0:3000` with no `.env` file and both AI environment variables unset. The actual OneVoice India homepage returned HTTP 200.
 - Chromium production checks: English, Kannada and Hindi language selection persisted after reload. In each language, submitting typed text showed the honest AI-not-configured message, manual details entry worked, unchecked confirmation blocked registration, a demo reference was created, and tracking found the complaint after a fresh lookup and reload. No browser runtime errors occurred.
-- Docker is unavailable in the verification environment. **Neither `docker build` nor `docker compose up --build` was executed.** The standalone production checks are not a substitute for container testing.
-- Still required locally: run the Docker commands above, verify port 3000 inside the container, optionally test a valid AI key, and test actual microphone recognition and installed text-to-speech voices on your target browser/device.
-- `.gitignore` already excludes `.env`, environment variants, dependencies, output and caches; `.env.example` is the only intended environment template in Git. Docker also excludes local settings and secrets from its build context.
+- Docker verification: `docker compose up --build` completed successfully using Docker Engine on Ubuntu 24.04 under WSL2.
+- All 30 automated tests across 4 test files passed during the Docker image build.
+- Production build completed and `.output/server/index.mjs` was verified.
+- The Node.js 22 slim runtime container started successfully and listened on port 3000.
+- `curl -I http://localhost:3000` returned HTTP 200, and the application homepage opened successfully in the browser.
+- `docker compose config -q` completed without errors.
+- These checks verify the local Docker deployment. Actual microphone recognition and device-dependent text-to-speech voices should still be tested on target devices.
+- `.gitignore` excludes `.env`, environment variants, dependencies, output and caches. `.env.example` is the intended environment template in Git. Docker also excludes local settings and secrets from its build context.
 
-Files prepared: `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `.env.example`, `README.md`, `.gitignore`; architecture notes are in `AGENTS.md` and the remaining container verification task is in `roadmap.md`. Application source, translations, speech code and dependencies were not changed.
+Files prepared: `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `.env.example`, `README.md` and `.gitignore`. Architecture notes are in `AGENTS.md`. Application source, translations, speech code and dependencies were not changed during the Docker verification.
