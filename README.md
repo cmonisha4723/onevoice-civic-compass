@@ -5,6 +5,14 @@ A voice-first, multilingual civic complaint assistant by Vaani Labs, built for t
 
 > ⚠️ **Demonstration only.** Complaints are saved in your browser and are **not** sent to any government department. There is no official integration.
 
+## Demo Video
+
+🎬 **Watch OneVoice India:** https://youtu.be/ePQP_w-6LU4
+
+A demonstration of our multilingual, voice-first civic complaint assistant, supporting Kannada, Hindi and English.
+
+Built by **Vaani Labs** for the **Scaler × Wispr Flow Build for Bharat Hackathon 2026**.
+
 ## Features
 - Three languages: ಕನ್ನಡ (Kannada), हिन्दी (Hindi), English, with the whole interface translated.
 - Real browser speech recognition (Web Speech API) in `kn-IN`, `hi-IN` or `en-IN`, and read-aloud (speech synthesis).
